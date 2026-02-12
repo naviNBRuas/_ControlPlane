@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use ControlPlane, please cite this repository."
+title: "Control-Plane: Modular Control Plane Building Blocks"
+authors:
+  - family-names: "Ruas"
+    given-names: "Navin B."
+    affiliation: "Independent"
+    email: "founder@nbr.company"
+repository-code: "https://github.com/naviNBRuas/_ControlPlane"
+keywords:
+  - control-plane
+  - reconciliation
+  - policy
+  - observability
+license: "Apache-2.0"
+version: "0.1.0"
