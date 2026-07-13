@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-go:
+    name: test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - config-secrets
+          - control-api
+          - control-cli
+          - event-bus
+          - observability
+          - operator-runtime
+          - policy-engine
+          - resource-controller
+          - schema-registry
+          - state-reconciler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Vet
+        working-directory: ${{ matrix.package }}
+        run: go vet ./...
+      - name: Test
+        working-directory: ${{ matrix.package }}
+        run: go test ./... -v
+      - name: Build
+        working-directory: ${{ matrix.package }}
+        run: go build ./...

@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*-v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Package tag to release, e.g. control-api-v1.0.0"
+        required: true
+
+jobs:
+  release:
+    name: release (${{ github.event.inputs.tag || github.ref_name }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+
+      - name: Derive package name and version from tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          PACKAGE="${TAG%-v*}"
+          VERSION="${TAG##*-v}"
+          echo "package=${PACKAGE}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Vet and test
+        working-directory: ${{ steps.tag.outputs.package }}
+        run: |
+          go vet ./...
+          go test ./... -v
+
+      - name: Build binary if this package ships one
+        id: build
+        working-directory: ${{ steps.tag.outputs.package }}
+        run: |
+          mkdir -p dist
+          if [ -f main.go ]; then
+            go build -o "dist/${{ steps.tag.outputs.package }}" .
+            echo "has_binary=true" >> "$GITHUB_OUTPUT"
+          elif [ -d cmd/server ]; then
+            go build -o "dist/${{ steps.tag.outputs.package }}" ./cmd/server
+            echo "has_binary=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_binary=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: "${{ steps.tag.outputs.package }} v${{ steps.tag.outputs.version }}"
+          body_path: ${{ steps.tag.outputs.package }}/CHANGELOG.md
+          files: ${{ steps.build.outputs.has_binary == 'true' && format('{0}/dist/*', steps.tag.outputs.package) || '' }}
