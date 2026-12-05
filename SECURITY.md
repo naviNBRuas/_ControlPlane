@@ -4,7 +4,7 @@
 All active branches in this repository are eligible for security fixes; released module versions should be upgraded to the latest patch for security updates.
 
 ## Reporting a vulnerability
-- Email: founder@nbr.company
+- Email: contact@navinbruas.com
 - Please include a description, impact assessment, reproduction steps, and affected versions if known.
 - You will receive acknowledgment within 72 hours; coordinated disclosure will be agreed upon before public release.
 

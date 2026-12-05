@@ -11,7 +11,7 @@ We are committed to a welcoming, harassment-free experience for everyone, regard
 - Focus on what is best for the community and users.
 
 ## Enforcement
-- Report unacceptable behavior to the maintainers at founder@nbr.company.
+- Report unacceptable behavior to the maintainers at contact@navinbruas.com.
 - Maintainers will review and respond promptly, respecting confidentiality.
 - Actions may include warnings, temporary bans, or permanent exclusion.
 
